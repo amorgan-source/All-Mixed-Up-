@@ -1,0 +1,321 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>All Mixed Up Virtual Lab</title>
+<style>
+  :root{
+    --bg:#f6f7fb; --card:#ffffff; --ink:#1e2430; --muted:#5e6878; --line:#d8deea;
+    --accent:#2f68d8; --accent2:#163b7a; --good:#207a43; --warn:#9b5d00; --bad:#a83232;
+    --chip:#eef3ff; --soft:#f9fbff;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;font-family:Arial,Helvetica,sans-serif;background:var(--bg);color:var(--ink);line-height:1.45}
+  header{background:#17223b;color:white;padding:26px 20px;border-bottom:5px solid #6f9cff}
+  header h1{margin:0 0 6px;font-size:clamp(1.55rem,3vw,2.2rem)}
+  header p{margin:0;color:#d9e4ff;max-width:980px}
+  main{max-width:1180px;margin:0 auto;padding:20px}
+  .grid{display:grid;gap:16px}
+  .two{grid-template-columns:1.1fr .9fr}
+  .three{grid-template-columns:repeat(3,1fr)}
+  @media(max-width:900px){.two,.three{grid-template-columns:1fr}}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px;box-shadow:0 2px 10px rgba(20,35,70,.06)}
+  h2{font-size:1.25rem;margin:0 0 10px;color:#14213d}
+  h3{font-size:1.05rem;margin:16px 0 8px;color:#14213d}
+  p{margin:8px 0}.small{font-size:.92rem;color:var(--muted)}
+  button,select,input,textarea{font:inherit}
+  button{border:0;border-radius:11px;background:var(--accent);color:white;padding:10px 13px;cursor:pointer;font-weight:700;margin:4px 4px 4px 0}
+  button.secondary{background:#e8eefc;color:#15366d;border:1px solid #bfd0f6}
+  button.ghost{background:white;color:#15366d;border:1px solid #b9c5dd}
+  button.danger{background:#b23b3b}
+  button:disabled{opacity:.45;cursor:not-allowed}
+  select,input,textarea{border:1px solid #b9c5dd;border-radius:10px;padding:9px;background:white;color:var(--ink)}
+  textarea{width:100%;min-height:78px;resize:vertical}
+  label{font-weight:700;display:block;margin:10px 0 5px}
+  .mixture-viz{min-height:250px;border:2px solid #afbdd5;border-radius:18px;background:linear-gradient(#fbfdff,#eef4ff);display:flex;align-items:flex-end;justify-content:center;padding:18px;position:relative;overflow:hidden}
+  .jar{width:210px;height:220px;border:5px solid #8da0bd;border-top:0;border-radius:0 0 38px 38px;background:rgba(255,255,255,.6);position:relative;overflow:hidden;box-shadow:inset 0 -12px 22px rgba(80,100,140,.12)}
+  .jar:before{content:"";position:absolute;top:0;left:-8px;right:-8px;height:14px;border:5px solid #8da0bd;border-radius:50%;background:#fff;z-index:5}
+  .particle{position:absolute;border-radius:50%;box-shadow:0 1px 2px rgba(0,0,0,.25)}
+  .p-iron{background:#20252b}.p-blackSand{background:#191919}.p-salt{background:#f8f8f1;border:1px solid #c7c7c0;border-radius:20%}.p-sugar{background:#fffdf3;border:1px solid #d4d0bb;border-radius:40%}.p-sand{background:#d9c99b}.p-lentil{background:#151515;border-radius:48%}.p-gravel{background:#e2d8bc;border-radius:35%}
+  .water{position:absolute;left:0;right:0;bottom:0;background:rgba(116,178,235,.35);border-top:2px solid rgba(65,130,190,.5)}
+  .oil{position:absolute;left:0;right:0;background:rgba(245,220,116,.36);border-top:2px solid rgba(170,140,20,.5)}
+  .legend,.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}.chip{background:var(--chip);border:1px solid #cddcff;border-radius:999px;padding:6px 10px;font-size:.9rem}
+  .log{max-height:310px;overflow:auto;border:1px solid var(--line);border-radius:12px;background:var(--soft);padding:10px}.log-entry{border-bottom:1px solid #e3e8f2;padding:8px 0}.log-entry:last-child{border-bottom:0}.log-entry strong{color:#15366d}
+  .toolbox button{width:100%;text-align:left;margin:4px 0;background:#244f9e}.toolbox button.secondary{background:#eef3ff;color:#15366d}.toolbox{display:grid;grid-template-columns:1fr 1fr;gap:6px}@media(max-width:520px){.toolbox{grid-template-columns:1fr}}
+  table{border-collapse:collapse;width:100%;font-size:.94rem;background:white}th,td{border:1px solid var(--line);padding:8px;vertical-align:top}th{background:#eef3ff;text-align:left}
+  .substance-card{border:1px solid var(--line);border-radius:12px;padding:12px;background:#fbfcff;margin:8px 0}.substance-card h4{margin:0 0 6px;color:#15366d}
+  .status{padding:10px;border-radius:12px;margin:8px 0}.status.good{background:#e8f7ee;color:#11532b;border:1px solid #abd8bd}.status.warn{background:#fff5df;color:#704300;border:1px solid #f0d08c}.status.info{background:#eef4ff;color:#163b7a;border:1px solid #c7d8ff}
+  .hidden{display:none!important}.flex{display:flex;gap:10px;align-items:center;flex-wrap:wrap}.right{margin-left:auto}.mono{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}.print-note{display:none}
+  details{border:1px solid var(--line);border-radius:12px;background:#fff;padding:10px;margin:10px 0}summary{font-weight:700;cursor:pointer;color:#15366d}
+  .flow{display:grid;gap:8px}.node{padding:9px;border:1px solid #ccd6e8;border-radius:10px;background:#fff}.node b{color:#15366d}
+  @media print{header,.no-print,button{display:none!important}body{background:white}.card{box-shadow:none;border:1px solid #bbb}.print-note{display:block}.two,.three{display:block}.log{max-height:none}.jar{transform:scale(.85);transform-origin:bottom center}}
+</style>
+</head>
+<body>
+<header>
+  <h1>All Mixed Up: Virtual Mixture Separation Lab</h1>
+  <p>Use observations and physical properties to separate an unknown mixture into three substances. This version works for Mixtures 1–4 and can be completed independently outside of school.</p>
+</header>
+<main>
+  <section class="card" id="startCard">
+    <h2>Student directions</h2>
+    <p><strong>Your focus questions:</strong> What are the three substances in the mixture? Which methods and materials can separate the mixture into individual components?</p>
+    <p>You will choose a mixture number, make observations, plan separation methods, run virtual tests, record evidence, and identify each substance. Do not just guess. Use the evidence from the simulation.</p>
+    <div class="grid three">
+      <div class="status info"><strong>Before separating:</strong><br>Observe color, particle size, state of matter, layers, and whether any substance might be hidden/dissolved.</div>
+      <div class="status info"><strong>During separating:</strong><br>Pick tools based on properties: magnetism, particle size, solubility, evaporation, filtration, or layering.</div>
+      <div class="status info"><strong>After separating:</strong><br>Use the flowchart clues to decide the identity of each substance and explain your reasoning.</div>
+    </div>
+    <label for="mixSelect">Choose the assigned mixture</label>
+    <div class="flex">
+      <select id="mixSelect">
+        <option value="1">Mixture 1</option>
+        <option value="2">Mixture 2</option>
+        <option value="3">Mixture 3</option>
+        <option value="4">Mixture 4</option>
+      </select>
+      <button onclick="loadMixture()">Start / Reset Selected Mixture</button>
+      <button class="secondary" onclick="window.print()">Print or Save Work</button>
+    </div>
+    <p class="small">Teacher note: identities are hidden until the student checks their final claim. The data log and report sections show what the student did.</p>
+  </section>
+
+  <section class="grid two" style="margin-top:16px">
+    <div class="card">
+      <div class="flex"><h2 id="labTitle">Mixture 1 Lab Bench</h2><span class="chip right" id="progressChip">0 actions completed</span></div>
+      <div class="mixture-viz"><div class="jar" id="jar"></div></div>
+      <div id="visibleClues" class="legend"></div>
+      <h3>Initial observation notes</h3>
+      <textarea id="initialObs" placeholder="Describe what you can observe before testing. Include color, size, solid/liquid, layers, and any hidden substance you suspect."></textarea>
+      <h3>Tool station</h3>
+      <div class="toolbox no-print">
+        <button onclick="useTool('magnet')">Magnet in plastic bag</button>
+        <button onclick="useTool('sieve')">Sieve / screen</button>
+        <button onclick="useTool('handSort')">Hand sort with forceps</button>
+        <button onclick="useTool('addWater')">Add about 10 mL water</button>
+        <button onclick="useTool('filter')">Filter with funnel and filter paper</button>
+        <button onclick="useTool('evaporate')">Let liquid evaporate</button>
+        <button onclick="useTool('pipette')">Pipette / pour off top layer</button>
+        <button onclick="useTool('handLens')">Use hand lens</button>
+      </div>
+      <div id="toolFeedback" class="status info">Choose a tool. The simulation will tell you what happened and add evidence to your log.</div>
+    </div>
+
+    <div class="card">
+      <h2>Evidence log</h2>
+      <p class="small">Use this as your Data Table 2 evidence. Specific observations matter more than perfect wording.</p>
+      <div class="log" id="log"></div>
+      <button class="secondary no-print" onclick="copyLogToReport()">Copy log summary into report</button>
+      <button class="ghost no-print" onclick="clearLog()">Clear log only</button>
+      <h3>Separated samples</h3>
+      <div id="separatedList"></div>
+    </div>
+  </section>
+
+  <section class="grid two" style="margin-top:16px">
+    <div class="card">
+      <h2>Planning space</h2>
+      <label>Purpose statement 1</label>
+      <textarea id="purpose1" placeholder="Example: To determine..."></textarea>
+      <label>Purpose statement 2</label>
+      <textarea id="purpose2" placeholder="Example: To identify which tools and methods..."></textarea>
+      <label>Predictions before testing</label>
+      <textarea id="predictions" placeholder="Substance A might be... because...; Substance B might be..."></textarea>
+      <label>Planned separation methods with reasoning</label>
+      <textarea id="plan" placeholder="I will use ___ because the substances differ in ___ property."></textarea>
+      <label>Step-by-step procedure</label>
+      <textarea id="procedure" placeholder="1. Observe... 2. Use... 3. Record..."></textarea>
+    </div>
+
+    <div class="card">
+      <h2>Flowchart help</h2>
+      <p class="small">Use these questions to narrow the identity. The real flowchart is based on physical properties.</p>
+      <div class="flow">
+        <div class="node"><b>Liquid?</b> Clear liquids may be water or mineral oil. Water evaporates easily. Mineral oil does not evaporate easily and forms a top layer above water.</div>
+        <div class="node"><b>Dark solid?</b> Test magnetism. Magnetic dark particles are iron filings. Non-magnetic dark particles may be black sand or black lentils.</div>
+        <div class="node"><b>Light solid?</b> Check particle size. Large particles are aquarium gravel. Small particles may be salt, sugar, or light-colored sand.</div>
+        <div class="node"><b>Dissolves in water?</b> Salt and sugar dissolve. Light-colored sand does not. After evaporation, salt makes cubic crystals; sugar makes non-cubic crystals.</div>
+        <div class="node"><b>Particle size?</b> Greater than 2 mm can often be sieved or hand sorted. Less than 2 mm may require magnetism, dissolving, filtration, or evaporation.</div>
+      </div>
+      <details>
+        <summary>Need a hint for the current mixture?</summary>
+        <div id="hintBox" class="small"></div>
+      </details>
+    </div>
+  </section>
+
+  <section class="card" style="margin-top:16px">
+    <h2>Final report</h2>
+    <div class="grid three">
+      <div><label>Substance A final identity</label><input id="finalA" placeholder="Type identity"></div>
+      <div><label>Substance B final identity</label><input id="finalB" placeholder="Type identity"></div>
+      <div><label>Substance C final identity</label><input id="finalC" placeholder="Type identity"></div>
+    </div>
+    <label>Evidence for your claim</label>
+    <textarea id="evidence" placeholder="Use your evidence log. Explain which physical properties helped you identify and separate each substance."></textarea>
+    <label>Explanation: Why can mixtures be separated by physical means?</label>
+    <textarea id="claim" placeholder="Write a CER-style explanation. Claim: The mixture was made of... Evidence: I observed... Reasoning: These properties allow..."></textarea>
+    <div class="no-print">
+      <button onclick="checkIdentities()">Check final identities</button>
+      <button class="secondary" onclick="fillReflectionQuestions()">Add reflection question starters</button>
+    </div>
+    <div id="checkResult"></div>
+    <div id="reflection" class="hidden">
+      <h3>Optional reflection questions</h3>
+      <ol>
+        <li>Which physical property gave the strongest evidence for one substance?</li>
+        <li>Which tool was most efficient, and why?</li>
+        <li>If two substances shared one property, what different property did you use to tell them apart?</li>
+        <li>How does this simulation support the claim that mixtures are physical combinations?</li>
+      </ol>
+    </div>
+  </section>
+
+  <p class="print-note">Printed from the All Mixed Up Virtual Lab. Make sure your evidence log, final identities, and explanation are complete.</p>
+</main>
+<script>
+const mixtures = {
+  1:{name:'Mixture 1', substances:[
+    {letter:'A', id:'iron filings', cls:'p-iron', visible:'small, dark, solid particles', size:'small', color:'dark', magnetic:true, dissolves:false, state:'solid', separated:false},
+    {letter:'B', id:'black sand', cls:'p-blackSand', visible:'small, dark, solid particles', size:'small', color:'dark', magnetic:false, dissolves:false, state:'solid', separated:false},
+    {letter:'C', id:'salt', cls:'p-salt', visible:'small, white/light-colored solid particles', size:'small', color:'light', magnetic:false, dissolves:true, crystal:'cubic', state:'solid', separated:false}
+  ], hint:'Try the magnet first to separate one dark solid. Then use water, filtration, evaporation, and a hand lens to tell the light solid from sand or sugar.'},
+  2:{name:'Mixture 2', substances:[
+    {letter:'A', id:'water', visible:'clear liquid', state:'liquid', evaporates:true, layer:'liquid', separated:false},
+    {letter:'B', id:'aquarium gravel', cls:'p-gravel', visible:'large, light-colored solid particles', size:'large', color:'light', magnetic:false, dissolves:false, state:'solid', separated:false},
+    {letter:'C', id:'sugar', visible:'not directly visible; likely dissolved in the liquid', size:'small', color:'light', magnetic:false, dissolves:true, crystal:'non-cubic', state:'dissolved', separated:false}
+  ], hint:'The hidden substance is dissolved. Filter or sieve the large particles, then evaporate the liquid and inspect what remains.'},
+  3:{name:'Mixture 3', substances:[
+    {letter:'A', id:'black lentils', cls:'p-lentil', visible:'large, dark, round solid particles', size:'large', color:'dark', magnetic:false, dissolves:false, state:'solid', separated:false},
+    {letter:'B', id:'light-colored sand', cls:'p-sand', visible:'small, light-colored solid particles', size:'small', color:'light', magnetic:false, dissolves:false, state:'solid', separated:false},
+    {letter:'C', id:'sugar', cls:'p-sugar', visible:'small, white/light-colored solid particles', size:'small', color:'light', magnetic:false, dissolves:true, crystal:'non-cubic', state:'solid', separated:false}
+  ], hint:'Hand sort or sieve the large dark particles. Then use water and filtration to separate the light solid that does not dissolve from the one that does.'},
+  4:{name:'Mixture 4', substances:[
+    {letter:'A', id:'mineral oil', visible:'clear liquid top layer', state:'liquid', evaporates:false, layer:'top', separated:false},
+    {letter:'B', id:'water', visible:'clear liquid bottom layer', state:'liquid', evaporates:true, layer:'bottom', separated:false},
+    {letter:'C', id:'iron filings', cls:'p-iron', visible:'dark solid particles', size:'small', color:'dark', magnetic:true, dissolves:false, state:'solid', separated:false}
+  ], hint:'Separate the two liquid layers with a pipette or careful pour. Filter the solid from the bottom liquid, then test the solid with a magnet and test each liquid by evaporation.'}
+};
+let current=1, actions=0, log=[];
+function rand(min,max){return Math.random()*(max-min)+min}
+function loadMixture(){
+  current = document.getElementById('mixSelect').value;
+  mixtures[current].substances.forEach(s=>s.separated=false);
+  actions=0; log=[];
+  document.getElementById('labTitle').textContent = mixtures[current].name+' Lab Bench';
+  document.getElementById('hintBox').textContent = mixtures[current].hint;
+  document.getElementById('toolFeedback').className='status info';
+  document.getElementById('toolFeedback').innerHTML='Choose a tool. The simulation will tell you what happened and add evidence to your log.';
+  document.getElementById('checkResult').innerHTML='';
+  drawJar(); updateClues(); renderLog(); renderSeparated(); updateProgress();
+}
+function drawJar(){
+  const jar=document.getElementById('jar'); jar.innerHTML='';
+  if(current==2){let w=el('div','water'); w.style.height='145px'; jar.appendChild(w)}
+  if(current==4){let water=el('div','water'); water.style.height='105px'; jar.appendChild(water); let oil=el('div','oil'); oil.style.height='85px'; oil.style.bottom='105px'; jar.appendChild(oil)}
+  const subs=mixtures[current].substances.filter(s=>s.cls && !s.separated);
+  subs.forEach(s=>{
+    let count=s.size==='large'?18:42; let diameter=s.size==='large'?rand(11,17):rand(5,9);
+    for(let i=0;i<count;i++){
+      const p=el('span','particle '+s.cls);
+      let d = s.id==='black lentils'?rand(12,18):diameter;
+      p.style.width=d+'px'; p.style.height=(s.id==='black lentils'?d*0.72:d)+'px';
+      p.style.left=rand(24,170)+'px'; p.style.bottom=rand(8, current==4?75:105)+'px';
+      if(s.id==='aquarium gravel') p.style.bottom=rand(8,80)+'px';
+      p.style.transform='rotate('+rand(0,180)+'deg)';
+      jar.appendChild(p);
+    }
+  });
+}
+function updateClues(){
+  const box=document.getElementById('visibleClues'); box.innerHTML='';
+  mixtures[current].substances.forEach(s=>{ const c=el('span','chip'); c.textContent=s.letter+': '+s.visible; box.appendChild(c); });
+}
+function useTool(tool){
+  actions++;
+  let m=mixtures[current], msg='', type='info';
+  const add=(method, result)=>{log.push({method,result});};
+  if(tool==='magnet'){
+    const mags=m.substances.filter(s=>s.magnetic && !s.separated);
+    if(mags.length){mags.forEach(s=>s.separated=true); msg='The magnet attracted dark particles through the plastic bag. This is evidence of a magnetic substance.'; type='good'; add('Magnet in plastic bag', 'Magnetic dark particles were attracted without direct contact. Separated sample: '+mags.map(s=>s.id).join(', ')+'.');}
+    else{msg='No particles were attracted to the magnet. This is evidence that the tested visible solids are non-magnetic.'; add('Magnet in plastic bag','No attraction observed for the remaining visible solid particles.');}
+  }
+  if(tool==='sieve'){
+    const large=m.substances.filter(s=>s.size==='large' && !s.separated);
+    if(large.length){large.forEach(s=>s.separated=true); msg='Large particles stayed in the sieve while smaller particles/liquid passed through.'; type='good'; add('Sieve', 'Large particles greater than 2 mm were separated: '+large.map(s=>s.id).join(', ')+'.');}
+    else{msg='The sieve did not separate much because the remaining particles are too small or are liquids/dissolved.'; add('Sieve','No useful separation; remaining substances were not large particles.');}
+  }
+  if(tool==='handSort'){
+    const hand=m.substances.filter(s=>s.size==='large' && !s.separated);
+    if(hand.length){hand.forEach(s=>s.separated=true); msg='The large visible particles could be picked out with forceps because they were different in size, color, or shape.'; type='good'; add('Hand sorting with forceps','Separated large visible particles: '+hand.map(s=>s.id).join(', ')+'.');}
+    else{msg='Hand sorting is not efficient here because the remaining particles are small, dissolved, or liquid.'; add('Hand sorting with forceps','Not efficient for the remaining mixture.');}
+  }
+  if(tool==='addWater'){
+    const dissolvers=m.substances.filter(s=>s.dissolves && !s.separated);
+    const nondiss=m.substances.filter(s=>s.state==='solid' && s.dissolves===false && !s.separated);
+    if(dissolvers.length){msg='After adding a small amount of water, some light-colored particles dissolved. Any solid that did not dissolve can be separated by filtration.'; type='good'; add('Added about 10 mL water','Dissolved substance detected: '+dissolvers.map(s=>s.id).join(', ')+'. Non-dissolved solids still visible: '+(nondiss.map(s=>s.id).join(', ')||'none')+'.');}
+    else{msg='No remaining substance appears to dissolve in water.'; add('Added about 10 mL water','No visible dissolving observed.');}
+  }
+  if(tool==='filter'){
+    const solids=m.substances.filter(s=>s.state==='solid' && s.dissolves===false && !s.separated);
+    if(solids.length){solids.forEach(s=>s.separated=true); msg='Filter paper trapped the non-dissolved solid particles. The liquid or dissolved substance passed through.'; type='good'; add('Filtration','Non-dissolved solid trapped by filter paper: '+solids.map(s=>s.id).join(', ')+'.');}
+    else{msg='Nothing solid was trapped by the filter. The remaining material may be liquid or dissolved.'; add('Filtration','No solid residue was trapped by the filter.');}
+  }
+  if(tool==='evaporate'){
+    let liquids=m.substances.filter(s=>s.state==='liquid' && !s.separated);
+    let dissolved=m.substances.filter(s=>s.dissolves && !s.separated);
+    let results=[];
+    liquids.forEach(s=>{ if(s.evaporates){s.separated=true; results.push(s.id+' evaporated easily')} else {results.push(s.id+' did not evaporate easily')} });
+    dissolved.forEach(s=>{s.separated=true; results.push('solid crystals remained after water evaporated: '+s.id)});
+    if(results.length){msg='Evaporation test completed: '+results.join('; ')+'.'; type='good'; add('Evaporation','Results: '+results.join('; ')+'.');}
+    else{msg='There was no useful liquid or dissolved sample left to evaporate.'; add('Evaporation','No useful evaporation result.');}
+  }
+  if(tool==='pipette'){
+    if(current==4){m.substances.find(s=>s.id==='mineral oil').separated=true; msg='The top clear liquid layer was removed with a pipette. It stayed separate from the lower liquid layer.'; type='good'; add('Pipette / pour off top layer','Separated the top clear liquid layer. It did not mix with the lower clear liquid.');}
+    else{msg='A pipette can move small amounts of liquid, but this mixture does not have two clear liquid layers to separate.'; add('Pipette / pour off top layer','No separate top liquid layer was available.');}
+  }
+  if(tool==='handLens'){
+    const crystals=m.substances.filter(s=>s.crystal && s.separated);
+    if(crystals.length){msg='With the hand lens, the crystals can be observed more closely: '+crystals.map(s=>s.id==='salt'?'salt has cubic crystals':'sugar has non-cubic crystals').join('; ')+'.'; type='good'; add('Hand lens','Crystal evidence: '+crystals.map(s=>s.id==='salt'?'cubic crystals = salt':'non-cubic crystals = sugar').join('; ')+'.');}
+    else{msg='The hand lens helps after evaporation when crystals are left behind. Right now there are no separated crystals to inspect.'; add('Hand lens','No crystals available yet; evaporate a dissolved sample first.');}
+  }
+  document.getElementById('toolFeedback').className='status '+type;
+  document.getElementById('toolFeedback').innerHTML=msg;
+  drawJar(); renderLog(); renderSeparated(); updateProgress();
+}
+function renderLog(){
+  const box=document.getElementById('log'); box.innerHTML='';
+  if(!log.length){box.innerHTML='<p class="small">No evidence recorded yet.</p>';return}
+  log.forEach((e,i)=>{const d=el('div','log-entry'); d.innerHTML='<strong>'+(i+1)+'. '+e.method+'</strong><br>'+e.result; box.appendChild(d);});
+}
+function renderSeparated(){
+  const box=document.getElementById('separatedList'); box.innerHTML='';
+  mixtures[current].substances.forEach(s=>{
+    const d=el('div','substance-card');
+    d.innerHTML='<h4>Substance '+s.letter+'</h4><p><strong>Status:</strong> '+(s.separated?'separated / enough evidence collected':'not fully separated yet')+'</p><p class="small"><strong>Visible clue:</strong> '+s.visible+'</p>';
+    box.appendChild(d);
+  });
+}
+function updateProgress(){document.getElementById('progressChip').textContent=actions+' actions completed'}
+function clearLog(){log=[]; renderLog();}
+function copyLogToReport(){
+  const text=log.map((e,i)=>(i+1)+'. '+e.method+': '+e.result).join('\n');
+  document.getElementById('evidence').value = (document.getElementById('evidence').value+'\n'+text).trim();
+}
+function norm(s){return (s||'').toLowerCase().replace(/[^a-z]/g,'')}
+function checkIdentities(){
+  const expected=mixtures[current].substances.map(s=>norm(s.id));
+  const guesses=[norm(finalA.value),norm(finalB.value),norm(finalC.value)];
+  let correct=0, used=[];
+  guesses.forEach(g=>{let idx=expected.findIndex((e,i)=>e===g&&!used.includes(i)); if(idx>-1){correct++; used.push(idx)}});
+  const result=document.getElementById('checkResult');
+  if(correct===3){result.className='status good'; result.innerHTML='<strong>All three identities match the simulation evidence.</strong> Now make sure your explanation names the physical properties and methods you used.';}
+  else{result.className='status warn'; result.innerHTML='<strong>'+correct+' out of 3 identities match.</strong> Recheck the evidence log. Look especially at magnetism, evaporation, particle size, solubility, and crystal shape.';}
+}
+function fillReflectionQuestions(){document.getElementById('reflection').classList.remove('hidden')}
+function el(tag,cls){const x=document.createElement(tag); if(cls)x.className=cls; return x}
+loadMixture();
+</script>
+</body>
+</html>
